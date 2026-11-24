@@ -193,6 +193,33 @@ test('a reindented line says which way in the gutter, not in its text', async (t
   }
 });
 
+test('a block wrapped in a call shows each of its lines reindented, and the new lines whole', () => {
+  const body = [
+    '-  await open(',
+    '-    {',
+    '-      url,',
+    '-    },',
+    '-    () => {',
+    '-      check();',
+    '-    }',
+    '-  );',
+    '+  await wrapped(() =>',
+    '+    open(',
+    '+      {',
+    '+        url,',
+    '+      },',
+    '+      () => {',
+    '+        check();',
+    '+      }',
+    '+    )',
+    '+  );',
+  ].join('\n');
+  const html = renderDiff(patch(body)).html;
+  // Every line of the block but its first, which lost its "await " to the new line.
+  assert.deepEqual([...html.matchAll(/dv-marker-indent[^>]*>([^<]*)</g)].map((m) => m[1]), ['»', '»', '»', '»', '»', '»']);
+  assert.match(html, /open\(/);
+});
+
 test('a word that moved is marked, a line that is new is not', async (t) => {
   await t.test('one word in a sentence', () => {
     const rows = rendered('-The quick brown fox jumps over the dog.\n+The quick brown fox leaps over the dog.');
