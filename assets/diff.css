@@ -988,7 +988,7 @@
 .mdv-earlier .mdv-thread {
   display: grid;
   grid-template-columns: 1fr auto;
-  grid-template-areas: 'body end' 'more more';
+  grid-template-areas: 'context end' 'body end' 'more more';
   max-width: none;
   margin: 0;
   background: none;
@@ -1002,7 +1002,7 @@
 
 .mdv-earlier .mdv-thread-lined {
   grid-template-columns: 6rem 1fr auto;
-  grid-template-areas: 'line body end' 'line more more';
+  grid-template-areas: 'line context end' 'line body end' 'line more more';
 }
 
 .mdv-thread-line {
@@ -1029,6 +1029,14 @@
 
 .mdv-earlier .mdv-thread-more {
   grid-area: more;
+}
+
+/* An outdated comment's quoted lines, above its text, beside its line's gutter. */
+.mdv-earlier .mdv-thread-context {
+  grid-area: context;
+  margin: 0.35rem 0 0 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
 }
 
 .dv-msg-table .mdv-threads,
