@@ -883,7 +883,13 @@
    */
   function threadHtml(comment, displaced) {
     var state = stateOf(comment);
-    var thread = element('div', 'mdv-thread mdv-thread-' + kindOf(state));
+    // On its line, as Phabricator draws it: the comment in a box, and the answer
+    // being written (the program's draft, the reader's reply) in a box of its
+    // own under it, at the same level.
+    var split = !displaced;
+    var thread = element('div', 'mdv-thread mdv-thread-' + kindOf(state) + (split ? ' mdv-thread-split' : ''));
+    var card = split ? element('div', 'mdv-thread-card') : thread;
+    var answerBox = split ? element('div', 'mdv-thread-answer') : null;
     thread.dataset.comment = String(comment.id);
     thread.mdvDisplaced = displaced;
     if (comment.outdated) thread.classList.add('mdv-thread-outdated');
@@ -899,6 +905,7 @@
         when.title = String(comment.date);
         head.appendChild(when);
       }
+      appendBadges(head, comment.badges);
     }
     var anchor = comment.anchor || {};
     // Away from its line, in the Earlier comments box, its line is in a gutter
@@ -956,7 +963,7 @@
       end.appendChild(element('span', 'mdv-thread-state', tick + (words[state] || state)));
     }
     head.appendChild(end);
-    thread.appendChild(head);
+    card.appendChild(head);
 
     // The lines it was made on, in the version it was made on, when they changed since.
     var context = comment.outdated && Array.isArray(comment.context) ? comment.context : [];
@@ -969,15 +976,21 @@
         row.appendChild(element('span', 'mdv-thread-context-text', String(at.text || '')));
         quote.appendChild(row);
       }
-      thread.appendChild(quote);
+      card.appendChild(quote);
     }
 
     var body = element('div', 'mdv-thread-body');
     body.innerHTML = markdownHtml(comment.body);
-    thread.appendChild(body);
+    // Away from its line its head is on the right: its badges go above its text.
+    if (displaced && Array.isArray(comment.badges) && comment.badges.length) {
+      var badges = element('div', 'mdv-thread-badges');
+      appendBadges(badges, comment.badges);
+      body.insertBefore(badges, body.firstChild);
+    }
+    card.appendChild(body);
 
     // Under the text: in a row of the Earlier comments, kept together, beside the line's gutter.
-    var more = displaced ? element('div', 'mdv-thread-more') : thread;
+    var more = displaced ? element('div', 'mdv-thread-more') : card;
     // The answers it got, each saying who and when.
     var replies = Array.isArray(comment.replies) ? comment.replies : [];
     for (var r = 0; r < replies.length; r++) {
@@ -1003,13 +1016,35 @@
       var text = element('div', 'mdv-thread-draft-body');
       text.innerHTML = markdownHtml(comment.draftReply);
       draft.appendChild(text);
-      more.appendChild(draft);
+      (answerBox || more).appendChild(draft);
     }
 
     var controls = controlsHtml(comment, offered, state);
-    if (controls) more.appendChild(controls);
-    if (more !== thread && more.firstChild) thread.appendChild(more);
+    if (controls) {
+      // The reply being written goes in the answer's box, Address and Ignore stay with the comment.
+      var written = answerBox && controls.querySelector('.mdv-reply');
+      if (written) answerBox.appendChild(written);
+      if (controls.firstChild) more.appendChild(controls);
+    }
+    if (displaced && more.firstChild) thread.appendChild(more);
+    if (split) {
+      thread.appendChild(card);
+      if (answerBox.firstChild) thread.appendChild(answerBox);
+    }
     return thread;
+  }
+
+  // The program's badges for a comment (`[{text, tone, icon}]`), as Phabricator's beside its author.
+  var BADGE_TONES = { critical: 1, major: 1, minor: 1, nit: 1, neutral: 1 };
+  function appendBadges(parent, badges) {
+    if (!Array.isArray(badges)) return;
+    for (var i = 0; i < badges.length; i++) {
+      var badge = badges[i] || {};
+      if (!badge.text) continue;
+      var tone = BADGE_TONES[badge.tone] ? badge.tone : 'neutral';
+      var span = element('span', 'mdv-badge mdv-badge-' + tone, (badge.icon ? String(badge.icon) + ' ' : '') + String(badge.text));
+      parent.appendChild(span);
+    }
   }
 
   /** Address and Ignore, and the reply being written, under the comment; null for none. */
@@ -1071,13 +1106,15 @@
     if (!area) {
       var shown = thread.querySelector('.mdv-thread-draft');
       if (shown) shown.remove();
-      var controls = thread.querySelector('.mdv-thread-controls');
-      if (!controls) {
-        controls = element('div', 'mdv-thread-controls');
-        (thread.querySelector('.mdv-thread-more') || thread).appendChild(controls);
+      // On its line, in the answer's box under the comment; away from it, with the controls.
+      var split = thread.classList.contains('mdv-thread-split');
+      var holder = thread.querySelector(split ? '.mdv-thread-answer' : '.mdv-thread-controls');
+      if (!holder) {
+        holder = element('div', split ? 'mdv-thread-answer' : 'mdv-thread-controls');
+        (split ? thread : thread.querySelector('.mdv-thread-more') || thread).appendChild(holder);
       }
       area = replyBox(comment.draftReply || '');
-      controls.appendChild(area);
+      holder.appendChild(area);
       if (area.value) reply(comment, area.value);
     }
     area.focus();

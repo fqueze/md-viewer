@@ -516,6 +516,7 @@ has been opened yet. It returns whether the sha named a commit there.
     "id": "c-1",
     "anchor": { "file": "dom/base/Foo.cpp", "line": [12, 15], "side": "new" },
     "author": "smaug (Phabricator)", "date": "2026-11-17T09:00:00Z",
+    "badges": [{ "text": "minor", "tone": "minor" }, { "text": "Correctness", "icon": "🐞" }],
     "body": "markdown", "sourceUrl": "https://phabricator…",
     "outdated": false, "context": [{ "n": 12, "text": "code", "here": true }], "state": "open",
     "responses": ["address", "reply", "ignore"], "draftReply": "markdown",
@@ -534,6 +535,11 @@ has been opened yet. It returns whether the sha named a commit there.
   commit message, a section), a row per comment with its line in a gutter. One whose `state` is not `open` — `done`,
   `addressed`, `ignored` — has its text greyed and its state on the right of
   its head, as Phabricator shows a done comment.
+  `badges` are shown beside the author, as Phabricator shows a review
+  bot's severity and category (above the text in the timeline, whose head
+  is on the right): `tone` is one of `critical`, `major`, `minor`, `nit`
+  (bold, in capitals, in Phabricator's colors for them) or `neutral`, the
+  default; `icon` is text put before `text`, an emoji say.
   The body is read as the markdown comments use — paragraphs, lists, quotes,
   code, links, emphasis — and HTML in it is shown as text.
 
@@ -549,7 +555,9 @@ has been opened yet. It returns whether the sha named a commit there.
   comment done), `address` and
   `ignore` are toggles, pressed only by the reader's own response (pressing
   Address on a comment that came `addressed` asks for it again), and `reply` opens a text box holding `draftReply`, the
-  program's suggested answer, to send as it is or rewrite.
+  program's suggested answer, to send as it is or rewrite. On its line, as
+  Phabricator draws a reply being written, the draft and the reply's text box
+  are in a box of their own under the comment's, the controls in the comment's.
 
 Sections are drawn with the page, so a later annotation redraws everything
 but them. Responses made survive a redraw.

@@ -1063,8 +1063,93 @@
   border-left-style: dashed;
 }
 
+/* On its line: the comment's box, and under it the answer's box, apart. */
+.mdv-thread-split {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.mdv-thread-split > .mdv-thread-card,
+.mdv-thread-answer {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.mdv-thread-split > .mdv-thread-card {
+  border-left: 3px solid #d4a72c;
+}
+
+.mdv-thread-split:not(.mdv-thread-open) > .mdv-thread-card {
+  border-left-color: var(--border);
+}
+
+.mdv-thread-split.mdv-thread-outdated > .mdv-thread-card {
+  border-left-style: dashed;
+}
+
+.mdv-thread-answer {
+  margin-top: 0.3rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.mdv-thread-answer .mdv-thread-draft {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+#mdv-content .mdv-thread-answer .mdv-thread-draft-body > :last-child {
+  margin-bottom: 0;
+}
+
+.mdv-thread-answer .mdv-reply {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* The program's badges for a comment, Phabricator's colors: a severity, a category. */
+.mdv-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: normal;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.mdv-thread-head > .mdv-badge {
+  margin-right: -0.3rem;
+}
+
+.mdv-thread-badges {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0.2rem;
+}
+
+.mdv-badge-critical,
+.mdv-badge-major,
+.mdv-badge-minor,
+.mdv-badge-nit {
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.mdv-badge-critical { color: #a53737; background: #f7e6e6; border-color: #d1abab; }
+.mdv-badge-major { color: #9a4a0a; background: #fbede1; border-color: #dbb99e; }
+.mdv-badge-minor { color: #726f56; background: #fdf3da; border-color: #c9b8a8; }
+.mdv-badge-nit { color: #555555; background: #edeef2; border-color: #b2b2b2; }
+.mdv-badge-neutral { color: #4b4d51; background: #f7f7f7; border-color: #c7ccd9; }
+
 .mdv-thread-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   padding: 0.35rem 0.75rem;

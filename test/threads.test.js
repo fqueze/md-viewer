@@ -246,7 +246,32 @@ test('Reply is a link in the head, and double-clicking the comment opens the rep
   assert.ok(thread.querySelector('.mdv-thread-head .mdv-respond-reply'));
   assert.equal(thread.querySelector('.mdv-thread-controls .mdv-respond-reply'), null);
   thread.querySelector('.mdv-thread-body').dispatchEvent(new p.window.MouseEvent('dblclick', { bubbles: true }));
-  assert.ok(threadOf(p, 'one').querySelector('.mdv-thread-controls .mdv-reply'));
+  assert.ok(threadOf(p, 'one').querySelector('.mdv-thread-answer .mdv-reply'));
+});
+
+test("on its line, the draft reply and the reply being written are in a box of their own under the comment's, Address and Ignore in the comment's", async () => {
+  const p = await threadPage([earlier('one', { file: 'a.js', line: 2, side: 'new' }, { draftReply: 'Because.' })]);
+  const thread = threadOf(p, 'one');
+  const [card, answer] = thread.children;
+  assert.deepEqual([card.className, answer.className], ['mdv-thread-card', 'mdv-thread-answer']);
+  assert.ok(card.querySelector('.mdv-thread-body') && card.querySelector('.mdv-respond-address'));
+  assert.equal(answer.querySelector('.mdv-thread-draft-body').textContent.trim(), 'Because.');
+  thread.querySelector('.mdv-respond-reply').click();
+  const opened = threadOf(p, 'one');
+  assert.equal(opened.querySelector('.mdv-thread-answer .mdv-reply').value, 'Because.');
+  assert.equal(opened.querySelector('.mdv-thread-card .mdv-reply'), null);
+});
+
+test("a comment's badges are beside its author, in their tones; away from its line, above its text", async () => {
+  const badges = [{ text: 'minor', tone: 'minor' }, { text: 'Correctness', icon: '🐞' }];
+  const p = await threadPage([
+    earlier('on', { file: 'a.js', line: 2, side: 'new' }, { badges }),
+    earlier('away', { file: 'gone.js', line: 2, side: 'new' }, { badges }),
+  ]);
+  const shown = (el) => [...el.querySelectorAll('.mdv-badge')].map((b) => [b.className, b.textContent]);
+  const expected = [['mdv-badge mdv-badge-minor', 'minor'], ['mdv-badge mdv-badge-neutral', '🐞 Correctness']];
+  assert.deepEqual(shown(threadOf(p, 'on').querySelector('.mdv-thread-head')), expected);
+  assert.deepEqual(shown(threadOf(p, 'away').querySelector('.mdv-thread-body')), expected);
 });
 
 test("a comment's replies are shown under it, each saying who and when", async () => {
