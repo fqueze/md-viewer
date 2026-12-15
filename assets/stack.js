@@ -214,7 +214,7 @@
     current = i;
     syncLayout();
     if (entries[i].scrollIntoView) entries[i].scrollIntoView({ block: 'nearest' });
-    document.title = (meta[i].subject || meta[i].label) + ' — ' + root.dataset.title;
+    showTitle(i);
     // The hash is where the reader is, so a reload comes back to the same
     // commit. Replaced rather than pushed: the back button should leave the
     // page, not retrace a review.
@@ -362,6 +362,17 @@
    * A commit's status and title links, in its entry. The subject is redrawn
    * from its text each time, so that a link the program has taken away goes.
    */
+  /** The open commit's subject in the tab, as its title links relabel it. */
+  function showTitle(i) {
+    var subject = meta[i].subject || meta[i].label;
+    var links = (meta[i].annotation || {}).titleLinks || [];
+    for (var j = 0; j < links.length; j++) {
+      var link = links[j];
+      if (link && link.text && link.label != null) subject = subject.replace(link.text, String(link.label));
+    }
+    document.title = subject + ' — ' + root.dataset.title;
+  }
+
   function drawEntry(i) {
     var annotation = meta[i].annotation || {};
     var entry = entries[i];
@@ -426,6 +437,7 @@
     if (i === -1) return false;
     meta[i].annotation = annotation || {};
     drawEntry(i);
+    if (i === current) showTitle(i);
     var win = loaded[i] && frames[i].contentWindow;
     if (win && win.mdvSetAnnotations) {
       win.mdvSetAnnotations(meta[i].sha, annotation);

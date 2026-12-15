@@ -278,6 +278,15 @@ test('mdvSetAnnotations in the stack redraws the list and reaches the page, now 
   assert.equal(window.mdvSetAnnotations('ffffffff', approved), false);
 });
 
+test("the tab names the open commit as its title links relabel it, and follows a new annotation", async () => {
+  const { window } = await stackPage('Repeat failures');
+  assert.match(window.document.title, /^Bug XXXXXXX - Wait for the popup/, 'a link without a label keeps its text');
+  window.mdvSetAnnotations(SHA, { titleLinks: [{ text: 'Bug XXXXXXX', href: 'https://example.com/b', label: 'Bug 2094409' }] });
+  assert.match(window.document.title, /^Bug 2094409 - Wait for the popup.* — Repeat failures$/);
+  window.mdvSetAnnotations(SHA2, {});
+  assert.match(window.document.title, /^Bug 2094409 - /, "another commit's annotation leaves it");
+});
+
 test('a panel under the title has its link, folded details and a field firing its id', async () => {
   const window = await annotatedPage({
     status: { kind: 'unreviewed', label: 'Needs review' },
